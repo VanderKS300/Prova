@@ -1,0 +1,54 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: reciclagem
+      POSTGRES_USER: reciclagem
+      POSTGRES_PASSWORD: reciclagem
+    networks:
+      - minha-rede
+
+  db:
+    image: postgres:14-alpine
+    container_name: minha-base-sql
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: reciclagem
+      POSTGRES_PASSWORD: reciclagem
+      POSTGRES_DB: reciclagem
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./database/seeds.sql:/docker-entrypoint-initdb.d/seeds.sql
+    ports:
+      - '5432:5432'
+    networks:
+      - minha-rede
+
+  nocodb:
+    image: nocodb/nocodb:latest
+    container_name: minha-planilha-sql
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    networks:
+      - minha-rede
+
+volumes:
+  db_data:
+
+networks:
+  minha-rede:
+
+
